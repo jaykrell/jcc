@@ -4,6 +4,7 @@
 #pragma warning(disable : 4100) /* unused parameter */
 #endif
 #include "jhash.h"
+#include "jerr.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -32,7 +33,7 @@ static int copy(void *context, void *data1, void *data2) {
   return 0;
 }
 
-jhash_init_t init1 = {0, hash, compare, copy};
+jhash_init_t init1 = {0, hash, compare, copy, copy};
 
 /*************************************************************************************************/
 
@@ -66,17 +67,24 @@ int test_hash(void) {
     jhash_enum_t e = {0};
     e.hash = hash1;
     for (; jhash_enum(&e);)
-      printf("%d = %d\n", ((int_int *)e.data)->key, ((int_int *)e.data)->value);
+      printf("%d => %d\n", ((int_int *)e.data)->key, ((int_int *)e.data)->value);
   }
 
-  /* lookup one element */
+  printf("lookup one present element\n");
   {
     jhash_lookup_t lookup = {0};
     lookup.data = &data;
-    jhash_lookup(hash1, &lookup);
-    data.key = 2;
+    assert(0 == jhash_lookup(hash1, &lookup));
     assert(3 == ((int_int *)lookup.data)->value);
-    printf("%d\n", ((int_int *)lookup.data)->value);
+    printf("%d => %d\n", ((int_int *)lookup.data)->key, ((int_int *)lookup.data)->value);
+  }
+
+  printf("lookup element not present\n");
+  {
+    jhash_lookup_t lookup = {0};
+    lookup.data = &data;
+    data.key = 2;
+    assert(jerr_not_found == jhash_lookup(hash1, &lookup));
   }
 
   /* remove one element */
@@ -90,6 +98,7 @@ int test_hash(void) {
   }
 
   printf("enumerate few element hash\n");
+
   {
     jhash_enum_t e = {0};
     jhash_lookup_t lookup = {0};
@@ -110,7 +119,23 @@ int test_hash(void) {
 
     e.hash = hash1;
     for (; jhash_enum(&e);)
-      printf("%d = %d\n", ((int_int *)e.data)->key, ((int_int *)e.data)->value);
+      printf("%d => %d\n", ((int_int *)e.data)->key, ((int_int *)e.data)->value);
   }
+
+  printf("replace element (10=>100 becomes 10=>11)\n");
+
+  {
+    jhash_enum_t e = {0};
+    jhash_lookup_t lookup = {0};
+    lookup.data = &data;
+    lookup.size = sizeof(data);
+    data.key = 10;
+    data.value = 11;
+    jhash_lookup_and_insert_replace(hash1, &lookup);
+    e.hash = hash1;
+    for (; jhash_enum(&e);)
+      printf("%d => %d\n", ((int_int *)e.data)->key, ((int_int *)e.data)->value);
+  }
+
   return 0;
 }

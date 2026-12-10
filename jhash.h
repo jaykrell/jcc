@@ -45,15 +45,15 @@ typedef struct jhash_lookup_t {
   unlikely the same, since hash table can copy in the data.
   i.e. This is an interior pointer into the table.
   */
-  void *data;
-  size_t size; /* for insert */
+  void *data;  /* user data, key and value combined */
+  size_t size; /* user data size, for insert */
 
   /* internal
   If key is not found, this helps insert.
   If found, this helps remove.
   */
-  jhashcode_t hashcode;
-  jlist_t *element;
+  jhashcode_t hashcode; /* full hashcode for efficient equality precheck and avoid recomputing */
+  jlist_t *element; /* pointer to internal jhash_data_t, header upon user data */
 
 } jhash_lookup_t;
 

@@ -148,18 +148,18 @@ int jhash_enum(jhash_enum_t *e) {
  */
 #if 0 /* WIP */
 int jhash_rehash(jhash_t *hash, size_t new_element_count) {
-	int err = 0;
-	jhash_t new_hash = {0};
-	size_t old_bucket_count = hash->bucket_count;
-	size_t new_bucket_count = jhash_decide_bucket_count(new_element_count * 2);
-	if (old_bucket_count == new_bucket_count)
-		return 0;
+    int err = 0;
+    jhash_t new_hash = {0};
+    size_t old_bucket_count = hash->bucket_count;
+    size_t new_bucket_count = jhash_decide_bucket_count(new_element_count * 2);
+    if (old_bucket_count == new_bucket_count)
+        return 0;
 
-	new_hash.init = hash->init;
-	if (err = jhash_new_buckets(&new_hash, new_bucket_count))
-		return err;
+    new_hash.init = hash->init;
+    if (err = jhash_new_buckets(&new_hash, new_bucket_count))
+        return err;
 fail:
-	jhash_delete(new_hash);
+    jhash_delete(new_hash);
 }
 #endif
 
@@ -224,11 +224,17 @@ int jhash_lookup_and_insert_replace(jhash_t *hash, jhash_lookup_t *lookup)
   int err = 0;
   jhash_lookup_t existing = *lookup;
   jhash_init_t *const init = &hash->init;
+  /* Is it there and is data same size? i.e. can the storage be reused?
+  * Return value of jhash_lookup can be ignored,
+  * as existing.data nullness is enough indicator.
+  */
   jhash_lookup(hash, &existing);
   if (existing.data && existing.size == lookup->size) {
     init->copy_over(init->context, existing.data, lookup->data);
     return jerr_found;
   }
+  /* If not there or different size, remove and add. */
+  /* Remove does nothing, efficiently, if not present. */
   jhash_remove_after_lookup(hash, &existing);
   lookup->hashcode = existing.hashcode;
   err = jhash_insert_new_after_lookup(hash, lookup);
