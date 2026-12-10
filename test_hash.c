@@ -18,8 +18,8 @@ static jhashcode_t hash(void *context, void *data) {
 }
 
 static int compare(void *context, void *data1, void *data2) {
-  int a = ((int_int *)data1)->value;
-  int b = ((int_int *)data2)->value;
+  int a = ((int_int *)data1)->key;
+  int b = ((int_int *)data2)->key;
   if (a < b)
     return -1;
   if (a > b)
