@@ -228,6 +228,7 @@ int jhash_lookup_and_insert_replace(jhash_t *hash, jhash_lookup_t *lookup)
   * Return value of jhash_lookup can be ignored,
   * as existing.data nullness is enough indicator.
   */
+  existing.data = 0;
   jhash_lookup(hash, &existing);
   if (existing.data && existing.size == lookup->size) {
     init->copy_over(init->context, existing.data, lookup->data);
