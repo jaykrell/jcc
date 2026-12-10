@@ -14,7 +14,7 @@ typedef struct int_int {
 } int_int;
 
 static jhashcode_t hash(void *context, void *data) {
-  return ((int_int *)data)->value;
+  return ((int_int *)data)->key;
 }
 
 static int compare(void *context, void *data1, void *data2) {
