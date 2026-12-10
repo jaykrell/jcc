@@ -92,6 +92,7 @@ int jhash_lookup(jhash_t *hash, jhash_lookup_t *lookup) {
           0 == init->compare(init->context, data + 1, lookup->data)) {
         lookup->data = (1 + data);
         lookup->element = element;
+        lookup->size = data->size;
         return 0;
       }
       element = element->flink;
@@ -225,12 +226,8 @@ int jhash_lookup_and_insert_replace(jhash_t *hash, jhash_lookup_t *lookup)
   jhash_lookup_t existing = *lookup;
   jhash_init_t *const init = &hash->init;
   /* Is it there and is data same size? i.e. can the storage be reused?
-  * Return value of jhash_lookup can be ignored,
-  * as existing.data nullness is enough indicator.
   */
-  existing.data = 0;
-  jhash_lookup(hash, &existing);
-  if (existing.data && existing.size == lookup->size) {
+  if (!jhash_lookup(hash, &existing) && existing.data && existing.size == lookup->size) {
     init->copy_over(init->context, existing.data, lookup->data);
     return jerr_found;
   }
