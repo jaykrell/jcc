@@ -45,7 +45,7 @@ typedef struct jhash_lookup_t {
   unlikely the same, since hash table can copy in the data.
   i.e. This is an interior pointer into the table.
   */
-  void *data;  /* user data, key and value combined */
+  void *data;  /* user data, key and value combined (value is optional and hash itself cannot tell the difference) */
   size_t size; /* user data size, for insert */
 
   /* internal
