@@ -36,7 +36,7 @@ struct jhash_t {
   /* private */
   jhash_init_t init;
   size_t bucket_count;
-  jlist_t *buckets; /* array[bucket_count] of lists of jlist_t */
+  jlist_t *buckets; /* array[bucket_count] of lists of jlist_t of jhash_data_t */
 };
 
 typedef struct jhash_lookup_t {
