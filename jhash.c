@@ -201,29 +201,26 @@ int jhash_rehash(jhash_t *hash, size_t new_element_count)
 /* When element count grows too much relative to bucket count, rehash.
  * This is to reduce linear search for hash collisions.
  *
- * WARNING: This is new untest code.
+ * WARNING: This is new untested code.
  *
  */
 {
     int err = 0;
     size_t i=0;
-    jhash_t new_hash = {0};
-    jlist_t *old_buckets = hash->buckets;
     jlist_t *new_buckets = 0;
+    jlist_t *old_buckets = hash->buckets;
     size_t old_bucket_count = hash->bucket_count;
     size_t new_bucket_count = jhash_decide_bucket_count(new_element_count * 2);
     if (old_bucket_count == new_bucket_count)
         return 0;
 
-    new_hash.init = hash->init;
-    err = jhash_new_buckets(&new_hash, new_bucket_count);
-    if (err)
-        return err;
+    new_buckets = (jlist_t *)calloc(new_bucket_count, sizeof(jlist_t));
+    if (!new_buckets)
+      return jerr_out_of_memory;
 
-    new_buckets = new_hash.buckets;
-
-    /* Move elements from old buckets and lists to new buckets and lists. */
-
+    /* Move elements from old buckets and lists to new buckets and lists.
+    * This reuses the existing elements. User data is not copied.
+    */
     for (i = 0; i < old_bucket_count; ++i) {
       while (!jlist_is_empty(&old_buckets[i])) {
         jlist_t* element = jlist_remove_first (&old_buckets[i]);
