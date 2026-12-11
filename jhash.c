@@ -137,7 +137,7 @@ int jhash_enum(jhash_enum_t *e)
   if (e->element) {
     /* It is a later call. Is there a next element in the current bucket (collisions)? */
     if ((e->element = e->element->flink) != e->list) {
-      /* Yes, there is next element in the current collisions. */
+      /* Yes, there is next element in the current collisions, "return" it. */
     ret:
       data = JBASE(jhash_data_t, list, e->element);
       e->data = (data + 1);
