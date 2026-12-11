@@ -20,7 +20,8 @@ extern "C" {
 typedef struct jhash_t jhash_t;
 typedef struct jhash_init_t jhash_init_t;
 
-/* TODO: is this jtype? */
+/* Callbacks for user to hash, compare, and copy its data.
+* TODO: is this jtype? */
 struct jhash_init_t {
   void *context;
   jhashcode_t (*hash)(void *context, void *data);
@@ -45,7 +46,14 @@ typedef struct jhash_lookup_t {
   unlikely the same, since hash table can copy in the data.
   i.e. This is an interior pointer into the table.
   */
-  void *data;  /* user data, key and value combined (value is optional and hash itself cannot tell the difference) */
+
+/* user data, key and value combined. Value is optional and hash itself
+* cannot tell the difference, as to if there is a value or just a key,
+* it makes no difference, there is merely user_hash, user_compare, user_copy (jhash_init_t).
+* User chooses how much of its data to hash or compare, all or some.
+* Data must be memcpyable. */
+  void *data;
+
   size_t size; /* user data size, for insert */
 
   /* internal
