@@ -123,20 +123,36 @@ static int jhash_new_buckets(jhash_t *hash, size_t bucket_count) {
   return 0;
 }
 
-int jhash_enum(jhash_enum_t *e) {
-  jhash_data_t *data;
+int jhash_enum(jhash_enum_t *e)
+/* The structure here is confusing but correct and deliberate.
+* The usage pattern is:
+*   jhash_enum_t e = {0};
+*   e.hash = hash1;
+*   for (; jhash_enum(&e);) { use e.data }
+*/
+{
+  jhash_data_t *data=0;
+
+  /* Is this the first or a later call? */
   if (e->element) {
+    /* It is a later call. Is there a next element in the current bucket (collisions)? */
     if ((e->element = e->element->flink) != e->list) {
+      /* Yes, there is next element in the current collisions. */
     ret:
       data = JBASE(jhash_data_t, list, e->element);
       e->data = (data + 1);
       return 1;
     } else {
+      /* No, there is no next element in the current bucket, move to next bucket. */
       ++(e->bucket_index);
     }
   }
+  /* First call, or first call having advanced to next bucket.
+  * Did we reach last bucket? */
   for (; e->bucket_index < e->hash->bucket_count; ++(e->bucket_index)) {
+    /* We are not yet at the last bucket. Does this bucket have a list of elements? */
     if (!jlist_is_empty(e->list = &e->hash->buckets[e->bucket_index])) {
+      /* This bucket has elements. "Return" the first one. */
       e->element = e->list->flink;
       goto ret;
     }
