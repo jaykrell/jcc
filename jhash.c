@@ -173,7 +173,7 @@ int jhash_enum(jhash_enum_t *e)
   if (e->element) {
     /* It is a later call. Is there a next element in the current bucket (collisions)? */
     if ((e->element = e->element->flink) != e->list) {
-      /* Yes, there is next element in the current bucket, "return" it. */
+      /* Yes, there is next element in the current bucket, return it. */
     ret:
       data = JBASE(jhash_data_t, list, e->element);
       e->data = (data + 1);
@@ -188,7 +188,7 @@ int jhash_enum(jhash_enum_t *e)
   for (; e->bucket_index < e->hash->bucket_count; ++(e->bucket_index)) {
     /* We are not yet at the last bucket. Does this bucket have a list of elements? */
     if (!jlist_is_empty(e->list = &e->hash->buckets[e->bucket_index])) {
-      /* This bucket has elements. "Return" the first one. */
+      /* This bucket has elements. Return the first one. */
       e->element = e->list->flink;
       goto ret;
     }
