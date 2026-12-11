@@ -49,13 +49,22 @@ uint64_t jhash_mod(uint64_t a, uint64_t b) {
   }
 }
 
-typedef struct jhash_data_t {
+typedef struct jhash_data_t
+/* Hash table is an array of "buckets" where each "bucket" contains
+* elements with the same hash code (or rather, the same hash code mod
+* bucket count). The elements are placed on a doubly linked list.
+* A sorted growable array would also be reasonable, with the
+* usual array vs. list tradeoffs.
+*/
+{
   jlist_t list; /* list of jhash_data_t for hash collision */
   jhashcode_t hashcode;
   size_t size;
 } jhash_data_t;
 
-int jhash_new(jhash_init_t *init, jhash_t **hash) {
+int jhash_new(jhash_init_t *init, jhash_t **hash)
+/* Initialize a new empty hash with user provided type information. */
+{
   *hash = (jhash_t *)calloc(1, sizeof(jhash_t));
   if (!*hash)
     return jerr_out_of_memory;
@@ -117,7 +126,18 @@ int jhash_lookup(jhash_t *hash, jhash_lookup_t *lookup)
   return jerr_not_found;
 }
 
-static size_t jhash_decide_bucket_count(size_t element_count) {
+static size_t jhash_decide_bucket_count(size_t element_count)
+/* Based on an element count, heuristically chose a bucket count.
+* More buckets cost more memory, and reduce the chance of hash (or bucket index)
+* collision. Fewer collisions reduce the length and occurence of linked
+* list traversal for full equality checks.
+*
+* Prime numbers provide better usually distribution (fewer collisions) due to math,
+* depending on hash function and data, and powers of two also provide efficiencies.
+* You cannot have it all. Hash tables are fraught with heuristics and usually
+* perform very well, but provide few guarantees (worst case is linear searches).
+*/
+{
   size_t i;
   for (i = 0; i < JCOUNT(jhash_primes); ++i) {
     if (element_count < jhash_primes[i])
@@ -202,6 +222,7 @@ static int jhash_insert_data(jhash_t *hash, jhash_lookup_t *lookup,
 /* Internal common code for inserting new data.
  */
 {
+  /* Append data to bucket linked list and increase overall hashtable element count. */
   jlist_append(&hash->buckets[lookup->hashcode % hash->bucket_count],
                &data->list);
   ++(hash->element_count);
