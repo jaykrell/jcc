@@ -73,31 +73,47 @@ void jhash_delete_shallow(jhash_t *hash) {
 /* Delete an entire hashtable. */
 void jhash_delete(jhash_t *hash) { /* TODO */ }
 
+int jhash_lookup(jhash_t *hash, jhash_lookup_t *lookup)
 /* Lookup data in a hashtable. */
-int jhash_lookup(jhash_t *hash, jhash_lookup_t *lookup) {
+{
   jhash_init_t *const init = &hash->init;
   jlist_t *bucket = {0};
   jlist_t *element = {0};
   jhash_data_t *data = {0};
+
+  /* Call user hash function. */
   jhashcode_t const hashcode = init->hash(init->context, lookup->data);
 
+  /* Remember hashcode for possible later add/remove/replace. */
   lookup->hashcode = hashcode;
+
+  /* Does the hash yet have any buckets? */
   if (hash->bucket_count) {
+    /* The hash has buckets. Get the one for this hash code. */
     bucket = &hash->buckets[hashcode % hash->bucket_count];
+
+    /* Get first element from bucket, if any. */
     element = bucket->flink;
+
+    /* Store hashcode again. Why? */
     lookup->hashcode = hashcode;
+
+    /* Loop over bucket elements doing a full hashcode and user-compare. */
     while (element && element != bucket) {
       data = JBASE(jhash_data_t, list, element);
       if (hashcode == data->hashcode &&
           0 == init->compare(init->context, data + 1, lookup->data)) {
+        /* There is an exact match, return it. */
         lookup->data = (1 + data);
         lookup->element = element;
         lookup->size = data->size;
         return 0;
       }
+      /* Exact match failed. Move to next element in bucket. */
       element = element->flink;
     }
   }
+  /* No exact match was found. */
   return jerr_not_found;
 }
 
