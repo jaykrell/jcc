@@ -146,8 +146,9 @@ static size_t jhash_decide_bucket_count(size_t element_count)
   return jhash_primes[JCOUNT(jhash_primes) - 1];
 }
 
-/* TODO: Rehash for high load. */
-static int jhash_new_buckets(jhash_t *hash, size_t bucket_count) {
+static int jhash_new_buckets(jhash_t *hash, size_t bucket_count)
+/* Allocate bucket array if there is not one yet. */
+{
   jlist_t *buckets = 0;
   if (hash->buckets)
     return 0;
